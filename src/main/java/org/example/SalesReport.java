@@ -1,22 +1,36 @@
 package org.example;
 
 import java.util.HashMap;
+import java.util.Map;
 
 public class SalesReport {
-    public void generateReport(String[] salesData) {
-        HashMap<String, Integer> sales = new HashMap<>();
+    public Map<String, Integer> computeSales(String[] salesData) {
+        Map<String, Integer> sales = new HashMap<>();
         for (String sale : salesData) {
             String[] parts = sale.split(",");
-            String product = parts[0];
-            int amount = Integer.parseInt(parts[1]);
-            if (sales.containsKey(product)) {
-                sales.put(product, sales.get(product) + amount);
-            } else {
-                sales.put(product, amount);
+            if (parts.length != 2) continue;
+            String product = parts[0].trim();
+            int amount;
+            try {
+                amount = Integer.parseInt(parts[1].trim());
+            } catch (NumberFormatException e) {
+                continue;
             }
+
+            sales.put(product, sales.getOrDefault(product, 0) + amount);
         }
-        for (String product : sales.keySet()) {
-            System.out.println(product + ": " + sales.get(product));
+
+        return sales;
+    }
+    public void printReport(Map<String, Integer> sales) {
+        for (Map.Entry<String, Integer> entry : sales.entrySet()) {
+            System.out.println(entry.getKey() + ": " + entry.getValue());
         }
     }
+
+    public void generateReport(String[] salesData) {
+        Map<String, Integer> sales = computeSales(salesData);
+        printReport(sales);
+    }
+
 }
